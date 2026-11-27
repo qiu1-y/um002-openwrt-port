@@ -36,9 +36,8 @@ jobs:
           # 2026-11-27 libubox snapshot (3489d0d69b6b) ships a CMake config that
           # references a missing ubox.pc.in and breaks the host build.
           # Revert the directory to the previous known-good state (2026-11-03).
-          git fetch --depth 50 origin $REPO_BRANCH
-          git checkout 3119b579027c -- package/libs/libubox/
-          git checkout 3119b579027c -- package/libs/libnl-tiny/ 2>/dev/null || true
+          git fetch --depth 1 origin 3119b579027c07d19d20be9116247a6ef723ba23
+          git checkout 3119b579027c07d19d20be9116247a6ef723ba23 -- package/libs/libubox/
           git log -1 --format='%H %s' -- package/libs/libubox/
 
       - name: Apply UM002 port files
