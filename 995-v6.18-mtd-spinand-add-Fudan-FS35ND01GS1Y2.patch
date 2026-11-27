@@ -13,28 +13,18 @@ Bootloader evidence on the device:
   [spi_nand_setup]: chip size = 0x8000000, erase_shift=0x11
 
 Signed-off-by: UM002 port <port@um002.local>
----
- drivers/mtd/nand/spi/Makefile          |  2 +-
- drivers/mtd/nand/spi/core.c            |  1 +
- drivers/mtd/nand/spi/fudan.c           | 83 ++++++++++++++++++++++++++
- include/linux/mtd/spinand.h            |  1 +
- 4 files changed, 86 insertions(+), 1 deletion(-)
-
 --- a/drivers/mtd/nand/spi/Makefile
 +++ b/drivers/mtd/nand/spi/Makefile
-@@ -1,5 +1,6 @@
- # SPDX-License-Identifier: GPL-2.0
- spinand-objs := core.o otp.o
- spinand-objs += alliancememory.o ato.o esmt.o fmsh.o foresee.o gigadevice.o macronix.o
+@@ -3,2 +3,3 @@
+ spinand-objs += alliancememory.o ato.o esmt.o etron.o fmsh.o foresee.o gigadevice.o heyangtek.o
 +spinand-objs += fudan.o
- spinand-objs += micron.o paragon.o skyhigh.o toshiba.o winbond.o xtx.o
- obj-$(CONFIG_MTD_SPI_NAND) += spinand.o
+ spinand-objs += macronix.o micron.o paragon.o skyhigh.o toshiba.o winbond.o xtx.o
 --- a/drivers/mtd/nand/spi/core.c
 +++ b/drivers/mtd/nand/spi/core.c
-@@ -1246,6 +1246,7 @@
- 	&alliancememory_spinand_manufacturer,
- 	&ato_spinand_manufacturer,
+@@ -1248,6 +1248,7 @@
+ 	&esmt_8c_spinand_manufacturer,
  	&esmt_c8_spinand_manufacturer,
+ 	&etron_spinand_manufacturer,
  	&fmsh_spinand_manufacturer,
 +	&fudan_spinand_manufacturer,
  	&foresee_spinand_manufacturer,
@@ -126,9 +116,9 @@ Signed-off-by: UM002 port <port@um002.local>
 +};
 --- a/include/linux/mtd/spinand.h
 +++ b/include/linux/mtd/spinand.h
-@@ -362,5 +362,6 @@
- extern const struct spinand_manufacturer ato_spinand_manufacturer;
+@@ -364,5 +364,6 @@
  extern const struct spinand_manufacturer esmt_c8_spinand_manufacturer;
+ extern const struct spinand_manufacturer etron_spinand_manufacturer;
  extern const struct spinand_manufacturer fmsh_spinand_manufacturer;
 +extern const struct spinand_manufacturer fudan_spinand_manufacturer;
  extern const struct spinand_manufacturer foresee_spinand_manufacturer;
