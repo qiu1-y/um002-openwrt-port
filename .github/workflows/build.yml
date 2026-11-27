@@ -33,9 +33,9 @@ jobs:
       - name: Apply UM002 port files
         run: |
           cd openwrt
-          cp -v ../port/target/linux/econet/dts/en7528_unionman_um002.dts target/linux/econet/dts/
-          cat ../port/target/linux/econet/image/en7528-um002-device.mk >> target/linux/econet/image/en7528.mk
-          cp -v ../port/target/linux/econet/patches-6.18/995-v6.18-mtd-spinand-add-Fudan-FS35ND01GS1Y2.patch target/linux/econet/patches-6.18/
+          cp -v ../en7528_unionman_um002.dts target/linux/econet/dts/
+          cat ../en7528-um002-device.mk >> target/linux/econet/image/en7528.mk
+          cp -v ../995-v6.18-mtd-spinand-add-Fudan-FS35ND01GS1Y2.patch target/linux/econet/patches-6.18/
           {
             echo "CONFIG_TARGET_econet=y"
             echo "CONFIG_TARGET_econet_en7528=y"
