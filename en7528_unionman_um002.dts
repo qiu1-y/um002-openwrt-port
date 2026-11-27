@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+//
+// Unionman UM002-2+5G (China Mobile CMCC dual-band gigabit mesh router)
+// SoC:      EcoNet EN7528, quad-core MIPS 1004Kc @ 900MHz
+// RAM:      128MiB DDR3
+// Flash:    Fudan Micro FS35ND01GS1Y2, 128MiB SPI NAND
+// WiFi:     2.4GHz MT7603 2T2R on PCIe port 0 (rc0)
+//           5GHz   MT7663 2T2R on PCIe port 1 (rc1)
+//
+// Hardware facts taken from the stock firmware serial boot log
+// (D:/AI工作文件/Claw/serial_com6.log):
+//   Memory: 119672K/131064K available  -> 128MiB total
+//   Brought up 4 CPUs (MIPS 1004Kc x4)
+//   isRC0_LINKUP=1 isRC1_LINKUP=1
+//   RTMPInitPCIeDevice():device_id=0x7663 / mt7663_init()
+//   device_id =0x7603 / mt7603_init() (2T2R)
+//   spi_nand_probe: mfr_id=0xcd, dev_id=0xea  FS35ND01GS1Y2 0x8000000
+//   bmt pool size: 81
+//   partition string: <0[bootloader],0[romfile],25m[tclinux],25m[tclinux_slave],2m[config],15m[netmonitor]>
+//   MTD map (from kernel log):
+//     bootloader   0x0000000-0x0040000
+//     romfile      0x0040000-0x0080000
+//     tclinux      0x0080000-0x1980000  (kernel 0x80000-0x3df12e, rootfs 0x3df12e-0x12bf12e)
+//     tclinux_slave 0x1980000-0x3280000
+//     config       0x3280000-0x3480000
+//     netmonitor   0x3480000-0x4380000
+//     (unpartitioned gap 0x4380000-0x6dc0000)
+//     reservearea  0x6dc0000-0x7000000
+//   WiFi EEPROMs live inside reservearea at offsets TBD (firmware dump needed).
+
+/dts-v1/;
+
+#include "en7528.dtsi"
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+
+/ {
+	model = "Unionman UM002-2+5G";
+	compatible = "unionman,um002-2-5g", "econet,en7528";
+
+	/* 128MiB DDR3 */
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x08000000>;
+	};
+
+	chosen {
+		stdout-path = "/serial@1fbf0000:115200";
+		linux,usable-memory-range = <0x00020000 0x07fe0000>;
+	};
+
+	/* UM002-2+5G is a quad-core EN7528; the SoC dtsi only declares two CPUs */
+	&{/cpus} {
+		cpu@2 {
+			device_type = "cpu";
+			compatible = "mips,mips1004Kc";
+			reg = <2>;
+		};
+
+		cpu@3 {
+			device_type = "cpu";
+			compatible = "mips,mips1004Kc";
+			reg = <3>;
+		};
+	};
+
+	virtual_flash {
+		compatible = "mtd-concat";
+		devices = <&rootA &root1>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "ubi";
+				reg = <0x0 0x0>;
+			};
+		};
+	};
+};
+
+&pcie0 {
+	status = "okay";
+};
+
+&pcie1 {
+	status = "okay";
+};
+
+&slot0 {
+	status = "okay";
+
+	/* 2.4GHz MT7603 2T2R */
+	wifi@0,0 {
+		compatible = "mediatek,mt76";
+		reg = <0x0000 0 0 0 0>;
+		ieee80211-freq-limit = <2400000 2500000>;
+		/* TODO: nvmem-cells = <&macaddr_bl N>, <&eeprom_um002_24g>; from firmware dump */
+	};
+};
+
+&slot1 {
+	status = "okay";
+
+	/* 5GHz MT7663 2T2R */
+	wifi@0,0 {
+		compatible = "mediatek,mt76";
+		reg = <0x0000 0 0 0 0>;
+		ieee80211-freq-limit = <5000000 6000000>;
+		/* TODO: nvmem-cells = <&macaddr_bl N>, <&eeprom_um002_5g>; from firmware dump */
+	};
+};
+
+&gmac0 {
+	status = "okay";
+	/* TODO: nvmem-cells = <&macaddr_bl N>; once bootloader MAC offset known */
+};
+
+&switch {
+	status = "okay";
+};
+
+/* UM002-2+5G has gigabit switch ports; enable all four, unused ones are harmless */
+&gsw_port1 {
+	label = "lan1";
+	status = "okay";
+};
+
+&gsw_port2 {
+	label = "lan2";
+	status = "okay";
+};
+
+&gsw_port3 {
+	label = "lan3";
+	status = "okay";
+};
+
+&gsw_port4 {
+	label = "lan4";
+	status = "okay";
+};
+
+&nand {
+	status = "okay";
+	econet,bmt;
+	/* stock bootloader/kernel: "bmt pool size: 81" */
+	econet,bbt-table-size = <81>;
+
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		partition@0 {
+			label = "bootloader";
+			reg = <0x0 0x40000>;
+			read-only;
+			/* TODO: nvmem-layout with macaddr cell once dump inspected */
+		};
+
+		partition@40000 {
+			label = "romfile";
+			reg = <0x40000 0x40000>;
+			read-only;
+		};
+
+		partition@80000 {
+			label = "tclinux";
+			reg = <0x80000 0x1900000>;
+			econet,enable-remap;
+		};
+
+		/* Nested inside of tclinux */
+		partition1@80000 {
+			label = "tclinux_kernel";
+			reg = <0x80000 0x400000>;
+			econet,enable-remap;
+		};
+
+		/* Concatenated with "unknown" to form the UBI volume */
+		rootA: partition1@480000 {
+			label = "tclinux_rootfs";
+			reg = <0x480000 0x1500000>;
+		};
+
+		partition@1980000 {
+			label = "tclinux_slave";
+			reg = <0x1980000 0x1900000>;
+		};
+
+		partition@3280000 {
+			label = "config";
+			reg = <0x3280000 0x200000>;
+		};
+
+		partition@3480000 {
+			label = "netmonitor";
+			reg = <0x3480000 0xf00000>;
+		};
+
+		/* Concatenated with tclinux_rootfs to form the UBI volume:
+		 * unpartitioned gap in the stock layout, 0x4380000..0x6dc0000 */
+		root1: partition@4380000 {
+			label = "unknown";
+			reg = <0x4380000 0x2a40000>;
+		};
+
+		partition@6dc0000 {
+			label = "reservearea";
+			reg = <0x6dc0000 0x240000>;
+			/* TODO: nvmem-layout with WiFi EEPROM cells once dump inspected */
+		};
+	};
+};
