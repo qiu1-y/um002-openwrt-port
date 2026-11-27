@@ -50,21 +50,6 @@
 		linux,usable-memory-range = <0x00020000 0x07fe0000>;
 	};
 
-	/* UM002-2+5G is a quad-core EN7528; the SoC dtsi only declares two CPUs */
-	&{/cpus} {
-		cpu@2 {
-			device_type = "cpu";
-			compatible = "mips,mips1004Kc";
-			reg = <2>;
-		};
-
-		cpu@3 {
-			device_type = "cpu";
-			compatible = "mips,mips1004Kc";
-			reg = <3>;
-		};
-	};
-
 	virtual_flash {
 		compatible = "mtd-concat";
 		devices = <&rootA &root1>;
