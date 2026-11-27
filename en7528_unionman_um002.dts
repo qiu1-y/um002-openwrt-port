@@ -78,30 +78,36 @@
 &slot0 {
 	status = "okay";
 
-	/* 2.4GHz MT7603 2T2R */
-	wifi@0,0 {
-		compatible = "mediatek,mt76";
-		reg = <0x0000 0 0 0 0>;
-		ieee80211-freq-limit = <2400000 2500000>;
-		/* TODO: nvmem-cells = <&macaddr_bl N>, <&eeprom_um002_24g>; from firmware dump */
-	};
+    /* 2.4GHz MT7603 2T2R */
+    wifi@0,0 {
+        compatible = "mediatek,mt76";
+        reg = <0x0000 0 0 0 0>;
+        nvmem-cells = <&macaddr_bl 2>;
+        nvmem-cell-names = "mac-address";
+        ieee80211-freq-limit = <2400000 2500000>;
+        /* NOTE: no board EEPROM blob found on flash (reservearea 0x1c0000 is
+         * blank on UM002); mt76 falls back to its built-in defaults, exactly
+         * like jcow407 does when its 2.4G cell is absent. */
+    };
 };
 
 &slot1 {
 	status = "okay";
 
-	/* 5GHz MT7663 2T2R */
-	wifi@0,0 {
-		compatible = "mediatek,mt76";
-		reg = <0x0000 0 0 0 0>;
-		ieee80211-freq-limit = <5000000 6000000>;
-		/* TODO: nvmem-cells = <&macaddr_bl N>, <&eeprom_um002_5g>; from firmware dump */
-	};
+    /* 5GHz MT7663 2T2R */
+    wifi@0,0 {
+        compatible = "mediatek,mt76";
+        reg = <0x0000 0 0 0 0>;
+        nvmem-cells = <&macaddr_bl 3>, <&eeprom_um002_5g>;
+        nvmem-cell-names = "mac-address", "eeprom";
+        ieee80211-freq-limit = <5000000 6000000>;
+    };
 };
 
 &gmac0 {
-	status = "okay";
-	/* TODO: nvmem-cells = <&macaddr_bl N>; once bootloader MAC offset known */
+    status = "okay";
+    nvmem-cells = <&macaddr_bl 1>;
+    nvmem-cell-names = "mac-address";
 };
 
 &switch {
@@ -140,12 +146,23 @@
 		#address-cells = <1>;
 		#size-cells = <1>;
 
-		partition@0 {
-			label = "bootloader";
-			reg = <0x0 0x40000>;
-			read-only;
-			/* TODO: nvmem-layout with macaddr cell once dump inspected */
-		};
+        partition@0 {
+            label = "bootloader";
+            reg = <0x0 0x40000>;
+            read-only;
+
+            nvmem-layout {
+                compatible = "fixed-layout";
+                #address-cells = <1>;
+                #size-cells = <1>;
+
+                macaddr_bl: macaddr@3fe88 {
+                    compatible = "mac-base";
+                    reg = <0x3fe88 0x6>;
+                    #nvmem-cell-cells = <1>;
+                };
+            };
+        };
 
 		partition@40000 {
 			label = "romfile";
@@ -194,10 +211,20 @@
 			reg = <0x4380000 0x2a40000>;
 		};
 
-		partition@6dc0000 {
-			label = "reservearea";
-			reg = <0x6dc0000 0x240000>;
-			/* TODO: nvmem-layout with WiFi EEPROM cells once dump inspected */
-		};
+        partition@6dc0000 {
+            label = "reservearea";
+            reg = <0x6dc0000 0x240000>;
+
+            nvmem-layout {
+                compatible = "fixed-layout";
+                #address-cells = <1>;
+                #size-cells = <1>;
+
+                /* 5GHz MT7663 EEPROM (factory calibration data) */
+                eeprom_um002_5g: eeprom@4b000 {
+                    reg = <0x4b000 0x4da8>;
+                };
+            };
+        };
 	};
 };
