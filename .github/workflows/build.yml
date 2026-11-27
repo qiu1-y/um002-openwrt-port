@@ -30,12 +30,23 @@ jobs:
       - name: Clone OpenWrt
         run: git clone --depth 1 $REPO_URL -b $REPO_BRANCH openwrt
 
+      - name: Pin broken upstream packages to known-good versions
+        run: |
+          cd openwrt
+          # 2026-11-27 libubox snapshot (3489d0d69b6b) ships a CMake config that
+          # references a missing ubox.pc.in and breaks the host build.
+          # Revert the directory to the previous known-good state (2026-11-03).
+          git fetch --depth 50 origin $REPO_BRANCH
+          git checkout 3119b579027c -- package/libs/libubox/
+          git checkout 3119b579027c -- package/libs/libnl-tiny/ 2>/dev/null || true
+          git log -1 --format='%H %s' -- package/libs/libubox/
+
       - name: Apply UM002 port files
         run: |
           cd openwrt
-          cp -v ../en7528_unionman_um002.dts target/linux/econet/dts/
-          cat ../en7528-um002-device.mk >> target/linux/econet/image/en7528.mk
-          cp -v ../995-v6.18-mtd-spinand-add-Fudan-FS35ND01GS1Y2.patch target/linux/econet/patches-6.18/
+          cp -v ../port/target/linux/econet/dts/en7528_unionman_um002.dts target/linux/econet/dts/
+          cat ../port/target/linux/econet/image/en7528-um002-device.mk >> target/linux/econet/image/en7528.mk
+          cp -v ../port/target/linux/econet/patches-6.18/995-v6.18-mtd-spinand-add-Fudan-FS35ND01GS1Y2.patch target/linux/econet/patches-6.18/
           {
             echo "CONFIG_TARGET_econet=y"
             echo "CONFIG_TARGET_econet_en7528=y"
