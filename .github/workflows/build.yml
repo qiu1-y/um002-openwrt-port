@@ -54,7 +54,7 @@ jobs:
             echo "CONFIG_TARGET_econet_en7528=y"
             echo "CONFIG_TARGET_econet_en7528_DEVICE_unionman_um002=y"
             echo "CONFIG_TARGET_ROOTFS_INITRAMFS=y"
-            echo "# CONFIG_TARGET_ROOTFS_SQUASHFS is not set"
+            echo "CONFIG_TARGET_ROOTFS_SQUASHFS=y"
           } > .config
           make defconfig
           grep -E "TARGET_econet|INITRAMFS|SQUASHFS" .config
