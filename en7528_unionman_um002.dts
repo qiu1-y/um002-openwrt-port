@@ -82,7 +82,7 @@
     wifi@0,0 {
         compatible = "mediatek,mt76";
         reg = <0x0000 0 0 0 0>;
-        nvmem-cells = <&macaddr_bl 2>;
+        nvmem-cells = <&macaddr_bl 1>;
         nvmem-cell-names = "mac-address";
         ieee80211-freq-limit = <2400000 2500000>;
         /* NOTE: no board EEPROM blob found on flash (reservearea 0x1c0000 is
@@ -98,7 +98,7 @@
     wifi@0,0 {
         compatible = "mediatek,mt76";
         reg = <0x0000 0 0 0 0>;
-        nvmem-cells = <&macaddr_bl 3>, <&eeprom_um002_5g>;
+        nvmem-cells = <&macaddr_bl 2>, <&eeprom_um002_5g>;
         nvmem-cell-names = "mac-address", "eeprom";
         ieee80211-freq-limit = <5000000 6000000>;
     };
@@ -106,7 +106,7 @@
 
 &gmac0 {
     status = "okay";
-    nvmem-cells = <&macaddr_bl 1>;
+    nvmem-cells = <&macaddr_bl 0>;
     nvmem-cell-names = "mac-address";
 };
 
@@ -156,9 +156,9 @@
                 #address-cells = <1>;
                 #size-cells = <1>;
 
-                macaddr_bl: macaddr@3fe88 {
+                macaddr_bl: macaddr@3fe48 {
                     compatible = "mac-base";
-                    reg = <0x3fe88 0x6>;
+                    reg = <0x3fe48 0x6>;
                     #nvmem-cell-cells = <1>;
                 };
             };
