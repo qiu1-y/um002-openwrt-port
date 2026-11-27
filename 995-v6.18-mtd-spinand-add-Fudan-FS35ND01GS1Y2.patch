@@ -94,7 +94,7 @@ Signed-off-by: UM002 port <port@um002.local>
 +
 +static const struct spinand_info fudan_spinand_table[] = {
 +	SPINAND_INFO("FS35ND01GS1Y2",
-+		     SPINAND_ID(SPINAND_READID_METHOD_OPCODE, 0xcd, 0xea),
++		     SPINAND_ID(SPINAND_READID_METHOD_OPCODE_DUMMY, 0xea),
 +		     NAND_MEMORG(1, 2048, 64, 64, 1024, 40, 1, 1, 1),
 +		     NAND_ECCREQ(4, 512),
 +		     SPINAND_INFO_OP_VARIANTS(&read_cache_variants,
