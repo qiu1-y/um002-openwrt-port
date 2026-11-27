@@ -64,13 +64,15 @@ jobs:
       - name: Build
         run: |
           cd openwrt
+          set +e
           make -j$(nproc) V=s > /dev/null 2>&1
           RC=$?
           if [ $RC -ne 0 ]; then
             echo "=== parallel build failed (rc=$RC), re-running single-threaded to capture the real error ==="
-            make -j1 V=s 2>&1 | tail -150
+            make -j1 V=s 2>&1 | tail -200
             exit 1
           fi
+          set -e
 
       - name: Collect artifacts
         run: |
