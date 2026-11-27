@@ -33,12 +33,15 @@ jobs:
       - name: Pin broken upstream packages to known-good versions
         run: |
           cd openwrt
-          # 2026-11-27 libubox snapshot (3489d0d69b6b) ships a CMake config that
-          # references a missing ubox.pc.in and breaks the host build.
-          # Revert the directory to the previous known-good state (2026-11-03).
+          # 2026-11-27 upstream push (libubox 3489d0d69b6b + uclient + apk patch)
+          # broke the host/target pkg-config chain: libubox.pc / uclient.pc
+          # resolution fails and apk-mbedtls cannot configure.
+          # Revert the whole set to the previous known-good state (2026-11-03),
+          # which is exactly what the last successful build used.
           git fetch --depth 1 origin 3119b579027c07d19d20be9116247a6ef723ba23
-          git checkout 3119b579027c07d19d20be9116247a6ef723ba23 -- package/libs/libubox/
-          git log -1 --format='%H %s' -- package/libs/libubox/
+          git checkout 3119b579027c07d19d20be9116247a6ef723ba23 -- \
+            package/libs/libubox/ package/libs/uclient/ package/system/apk/
+          git status --short package/libs/libubox package/libs/uclient package/system/apk
 
       - name: Apply UM002 port files
         run: |
