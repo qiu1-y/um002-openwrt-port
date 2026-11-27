@@ -48,6 +48,12 @@
 	chosen {
 		stdout-path = "/serial@1fbf0000:115200";
 		linux,usable-memory-range = <0x00020000 0x07fe0000>;
+		/* Stock bootbase passes NO kernel cmdline (stock kernel log shows
+		 * "Kernel command line: " empty), and en7528 config sets
+		 * CONFIG_MIPS_CMDLINE_FROM_DTB=y -- so the root device must be
+		 * declared here for flash-resident boot.
+		 * mtd10 "ubi" = mtd-concat(tclinux_rootfs + unknown). */
+		bootargs = "console=ttyS0,115200 root=ubi0:rootfs ubi.mtd=ubi rootfstype=squashfs rootwait";
 	};
 
 	virtual_flash {
