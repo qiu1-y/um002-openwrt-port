@@ -42,7 +42,7 @@ Signed-off-by: UM002 port <port@um002.local>
  	&heyangtek_spinand_manufacturer,
 --- /dev/null
 +++ b/drivers/mtd/nand/spi/fudan.c
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,82 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Fudan Microelectronics Group SPI NAND driver
