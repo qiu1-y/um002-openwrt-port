@@ -43,6 +43,13 @@ jobs:
             package/libs/libubox/ package/libs/uclient/ package/system/apk/
           git status --short package/libs/libubox package/libs/uclient package/system/apk
 
+      - name: Init feeds (need luci + packages)
+        run: |
+          cd openwrt
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          ls -d feeds/luci/applications/luci* 2>/dev/null | head -3
+
       - name: Apply UM002 port files
         run: |
           cd openwrt
@@ -60,6 +67,8 @@ jobs:
           } > .config
           make defconfig
           grep -E "TARGET_econet|INITRAMFS|SQUASHFS|CONFIG_PACKAGE_luci" .config
+          grep -q "CONFIG_PACKAGE_luci=y" .config || { echo "ERROR: luci not selected, abort"; exit 1; }
+          grep -q "CONFIG_PACKAGE_uhttpd=y" .config || { echo "ERROR: uhttpd not selected, abort"; exit 1; }
 
       - name: Download toolchain sources
         run: |
