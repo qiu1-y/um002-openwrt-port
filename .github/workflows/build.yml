@@ -55,9 +55,11 @@ jobs:
             echo "CONFIG_TARGET_econet_en7528_DEVICE_unionman_um002=y"
             echo "CONFIG_TARGET_ROOTFS_INITRAMFS=y"
             echo "CONFIG_TARGET_ROOTFS_SQUASHFS=y"
+            echo "CONFIG_PACKAGE_luci=y"
+            echo "CONFIG_PACKAGE_luci-theme-bootstrap=y"
           } > .config
           make defconfig
-          grep -E "TARGET_econet|INITRAMFS|SQUASHFS" .config
+          grep -E "TARGET_econet|INITRAMFS|SQUASHFS|CONFIG_PACKAGE_luci" .config
 
       - name: Download toolchain sources
         run: |
