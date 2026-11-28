@@ -53,7 +53,11 @@
 		 * CONFIG_MIPS_CMDLINE_FROM_DTB=y -- so the root device must be
 		 * declared here for flash-resident boot.
 		 * mtd10 "ubi" = mtd-concat(tclinux_rootfs + unknown). */
-		bootargs = "console=ttyS0,115200 root=ubi0:rootfs ubi.mtd=ubi rootfstype=squashfs rootwait";
+		/* Mainline kernel has no name_to_dev_t() support for the OpenWrt
+		 * "ubi0:rootfs" volume-name form, so use the ubiblock block device.
+		 * ubi.block=0,0 makes the kernel create /dev/ubiblock0_0 (ubi0 vol 0
+		 * = "rootfs") early, before rootfs mounting is attempted. */
+		bootargs = "console=ttyS0,115200 ubi.mtd=ubi ubi.block=0,0 root=/dev/ubiblock0_0 rootfstype=squashfs rootwait";
 	};
 
 	virtual_flash {
