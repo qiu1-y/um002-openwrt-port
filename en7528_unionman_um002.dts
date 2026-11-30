@@ -92,12 +92,14 @@
     wifi@0,0 {
         compatible = "mediatek,mt76";
         reg = <0x0000 0 0 0 0>;
-        nvmem-cells = <&macaddr_bl 1>;
-        nvmem-cell-names = "mac-address";
+        nvmem-cells = <&macaddr_bl 1>, <&eeprom_um002_2g>;
+        nvmem-cell-names = "mac-address", "eeprom";
         ieee80211-freq-limit = <2400000 2500000>;
-        /* NOTE: no board EEPROM blob found on flash (reservearea 0x1c0000 is
-         * blank on UM002); mt76 falls back to its built-in defaults, exactly
-         * like jcow407 does when its 2.4G cell is absent. */
+        /* 2.4GHz MT7603 factory EEPROM (CHIP_ID 0x7592) lives at reservearea
+         * offset 0x1c0000, 1024 bytes (MT7603_EEPROM_SIZE). Verified valid:
+         * 2G TX power tables at 0x056/0x05c, cal-free fields 0x055/0x0f0/
+         * 0x0f4/0x0f7 all non-zero. Without this cell mt76 reads all-FF and
+         * falls back to low default TX power -> weak 2.4GHz signal. */
     };
 };
 
@@ -229,6 +231,11 @@
                 compatible = "fixed-layout";
                 #address-cells = <1>;
                 #size-cells = <1>;
+
+                /* 2.4GHz MT7603 EEPROM (factory calibration data, 1024B) */
+                eeprom_um002_2g: eeprom@1c0000 {
+                    reg = <0x1c0000 0x400>;
+                };
 
                 /* 5GHz MT7663 EEPROM (factory calibration data) */
                 eeprom_um002_5g: eeprom@4b000 {
